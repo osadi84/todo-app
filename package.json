@@ -1,0 +1,12 @@
+{
+  "name": "simple-todo-app",
+  "version": "1.0.0",
+  "description": "A very simple TODO web app for Docker assignment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

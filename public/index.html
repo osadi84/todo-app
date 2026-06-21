@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple TODO App</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; background:#f4f4f4; }
+  h1 { text-align: center; color: #333; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  input[type=text] { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #ccc; }
+  button { padding: 10px 16px; border: none; border-radius: 6px; background: #4caf50; color: white; cursor: pointer; }
+  button:hover { background: #43a047; }
+  ul { list-style: none; padding: 0; }
+  li { background: white; padding: 12px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; }
+  li.done span { text-decoration: line-through; color: #888; }
+  .delete-btn { background: #e53935; }
+  .delete-btn:hover { background: #c62828; }
+</style>
+</head>
+<body>
+  <h1>📝 My TODO List</h1>
+  <div class="input-row">
+    <input type="text" id="todoInput" placeholder="Add a new task...">
+    <button onclick="addTodo()">Add</button>
+  </div>
+  <ul id="todoList"></ul>
+
+<script>
+async function loadTodos() {
+  const res = await fetch('/api/todos');
+  const todos = await res.json();
+  const list = document.getElementById('todoList');
+  list.innerHTML = '';
+  todos.forEach(todo => {
+    const li = document.createElement('li');
+    if (todo.done) li.classList.add('done');
+    li.innerHTML = `
+      <span onclick="toggleTodo(${todo.id})" style="cursor:pointer;flex:1">${todo.text}</span>
+      <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+async function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  await fetch('/api/todos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  input.value = '';
+  loadTodos();
+}
+
+async function toggleTodo(id) {
+  await fetch(`/api/todos/${id}`, { method: 'PUT' });
+  loadTodos();
+}
+
+async function deleteTodo(id) {
+  await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+  loadTodos();
+}
+
+loadTodos();
+</script>
+</body>
+</html>
